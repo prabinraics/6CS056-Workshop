@@ -17,5 +17,6 @@ class Course extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'fee' => 'decimal:2',
     ];
 }
