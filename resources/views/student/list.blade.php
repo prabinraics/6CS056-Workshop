@@ -1,20 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Students</title>
-</head>
-<body>
+<x-layouts.app title="Students">
     <h1>Students</h1>
+    <a href="{{ route('students.create') }}" class="btn">Create Student</a>
 
-    @if(session('success'))
-        <p style="color: green">{{ session('success') }}</p>
-    @endif
-
-    <a href="/students/create">Create Student</a> |
-    <a href="/courses">Go to Courses</a>
-    <br><br>
-
-    <table border="1" cellpadding="10">
+    <table>
         <thead>
             <tr>
                 <th>ID</th>
@@ -32,13 +20,9 @@
                     <td>{{ $student->email }}</td>
                     <td>{{ $student->phone }}</td>
                     <td>
-                        <a href="/students/{{ $student->id }}">View</a>
-                        <a href="/students/{{ $student->id }}/edit">Edit</a>
-                        <form action="/students/{{ $student->id }}" method="POST" style="display:inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Delete this student?')">Delete</button>
-                        </form>
+                        <a href="{{ route('students.show', $student) }}">View</a>
+                        <a href="{{ route('students.edit', $student) }}">Edit</a>
+                        <x-delete-form :action="route('students.destroy', $student)" />
                     </td>
                 </tr>
             @empty
@@ -48,5 +32,4 @@
             @endforelse
         </tbody>
     </table>
-</body>
-</html>
+</x-layouts.app>
