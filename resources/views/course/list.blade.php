@@ -1,5 +1,7 @@
-<x-layouts.app title="Courses">
-    <h1>Courses</h1>
+@php($isAdmin = auth()->user()->isAdmin())
+
+<x-layouts.app :title="$isAdmin ? 'All Courses' : 'My Courses'">
+    <h1>{{ $isAdmin ? 'All Courses' : 'My Courses' }}</h1>
     <a href="{{ route('courses.create') }}" class="btn">Create Course</a>
 
     <table>
@@ -7,6 +9,9 @@
             <tr>
                 <th>ID</th>
                 <th>Name</th>
+                @if($isAdmin)
+                    <th>Owner</th>
+                @endif
                 <th>Duration (weeks)</th>
                 <th>Fee</th>
                 <th>Difficulty</th>
@@ -19,6 +24,9 @@
                 <tr>
                     <td>{{ $course->id }}</td>
                     <td>{{ $course->name }}</td>
+                    @if($isAdmin)
+                        <td>{{ $course->user->name ?? 'N/A' }}</td>
+                    @endif
                     <td>{{ $course->duration }}</td>
                     <td>{{ $course->fee }}</td>
                     <td>{{ $course->difficulty }}</td>
@@ -31,7 +39,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7">No courses found.</td>
+                    <td colspan="{{ $isAdmin ? 8 : 7 }}">No courses found.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -2,6 +2,7 @@
     <h1>Course Details</h1>
     <p><strong>ID:</strong> {{ $course->id }}</p>
     <p><strong>Name:</strong> {{ $course->name }}</p>
+    <p><strong>Owner:</strong> {{ $course->user->name ?? 'N/A' }}</p>
     <p><strong>Description:</strong> {{ $course->description }}</p>
     <p><strong>Duration:</strong> {{ $course->duration }} weeks</p>
     <p><strong>Fee:</strong> {{ number_format($course->fee, 2) }}</p>
