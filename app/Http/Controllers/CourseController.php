@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,47 @@ class CourseController extends Controller
             : $request->user()->courses()->latest()->get();
 
         return view('course.list', ['courses' => $courses]);
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+
+        $query = Course::query()
+            ->select('id', 'user_id', 'name', 'duration', 'fee', 'difficulty', 'is_active')
+            ->where('name', 'like', "%{$search}%");
+
+        if ($isAdmin) {
+            $query->with('user:id,name');
+        } else {
+            $query->where('user_id', $user->id);
+        }
+
+        $courses = $query->latest()->get();
+
+        $results = $courses->map(function (Course $course) use ($isAdmin): array {
+            $result = [
+                'id' => $course->id,
+                'name' => $course->name,
+                'duration' => $course->duration,
+                'fee' => $course->fee,
+                'difficulty' => $course->difficulty,
+                'is_active' => $course->is_active,
+            ];
+
+            if ($isAdmin) {
+                $result['owner'] = $course->user?->name ?? 'N/A';
+            }
+
+            return $result;
+        });
+
+        return response()->json(['courses' => $results]);
     }
 
     public function create(): View
